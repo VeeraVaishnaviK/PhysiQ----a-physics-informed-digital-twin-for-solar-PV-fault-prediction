@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: physiq-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: TARIFF_INR_PER_KWH
+        value: "8.0"
+      - key: PHYSIQ_SEED
+        value: "42"
+      - key: CORS_ORIGINS
+        value: "*"
+
+  - type: web
+    name: physiq-frontend
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: physiq-backend
+          property: hostport
+      - key: VITE_WS_URL
+        fromService:
+          type: web
+          name: physiq-backend
+          property: hostport

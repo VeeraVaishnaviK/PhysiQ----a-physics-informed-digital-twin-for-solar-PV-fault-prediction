@@ -1,7 +1,27 @@
 import axios from 'axios';
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-export const WS_BASE_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8000';
+function normalizeHttpUrl(raw, fallback) {
+  if (!raw) return fallback;
+  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+  return `https://${raw}`;
+}
+
+function normalizeWsUrl(raw, fallback) {
+  if (!raw) return fallback;
+  if (raw.startsWith('ws://') || raw.startsWith('wss://')) return raw;
+  if (raw.startsWith('https://')) return raw.replace(/^https:\/\//, 'wss://');
+  if (raw.startsWith('http://')) return raw.replace(/^http:\/\//, 'ws://');
+  return `wss://${raw}`;
+}
+
+export const API_BASE_URL = normalizeHttpUrl(
+  import.meta.env.VITE_API_URL,
+  'http://localhost:8000'
+);
+export const WS_BASE_URL = normalizeWsUrl(
+  import.meta.env.VITE_WS_URL,
+  'ws://localhost:8000'
+);
 
 const api = axios.create({
   baseURL: API_BASE_URL,
