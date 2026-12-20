@@ -1,0 +1,97 @@
+{
+  "dataset_size": 20000,
+  "test_size": 4000,
+  "fractions_pct": [
+    10,
+    25,
+    50,
+    100
+  ],
+  "elapsed_sec": 180.07,
+  "runs": {
+    "10": {
+      "n_train": 1600,
+      "physics_only": {
+        "rmse": 0.0494,
+        "fault_accuracy": 0.4833,
+        "fault_f1": 0.5043,
+        "physical_violation_rate_pct": 0.0
+      },
+      "ml_baseline": {
+        "rmse": 0.0717,
+        "fault_accuracy": 0.9708,
+        "fault_f1": 0.9708,
+        "physical_violation_rate_pct": 0.479
+      },
+      "pinn": {
+        "rmse": 0.1107,
+        "fault_accuracy": 0.9832,
+        "fault_f1": 0.9832,
+        "physical_violation_rate_pct": 8.921
+      }
+    },
+    "25": {
+      "n_train": 4000,
+      "physics_only": {
+        "rmse": 0.0494,
+        "fault_accuracy": 0.4833,
+        "fault_f1": 0.5043,
+        "physical_violation_rate_pct": 0.0
+      },
+      "ml_baseline": {
+        "rmse": 0.0617,
+        "fault_accuracy": 0.9868,
+        "fault_f1": 0.9867,
+        "physical_violation_rate_pct": 0.065
+      },
+      "pinn": {
+        "rmse": 0.1043,
+        "fault_accuracy": 0.999,
+        "fault_f1": 0.999,
+        "physical_violation_rate_pct": 5.312
+      }
+    },
+    "50": {
+      "n_train": 8000,
+      "physics_only": {
+        "rmse": 0.0494,
+        "fault_accuracy": 0.4833,
+        "fault_f1": 0.5043,
+        "physical_violation_rate_pct": 0.0
+      },
+      "ml_baseline": {
+        "rmse": 0.0568,
+        "fault_accuracy": 0.9948,
+        "fault_f1": 0.9947,
+        "physical_violation_rate_pct": 0.019
+      },
+      "pinn": {
+        "rmse": 0.1029,
+        "fault_accuracy": 0.9982,
+        "fault_f1": 0.9982,
+        "physical_violation_rate_pct": 5.179
+      }
+    },
+    "100": {
+      "n_train": 16000,
+      "physics_only": {
+        "rmse": 0.0494,
+        "fault_accuracy": 0.4833,
+        "fault_f1": 0.5043,
+        "physical_violation_rate_pct": 0.0
+      },
+      "ml_baseline": {
+        "rmse": 0.0554,
+        "fault_accuracy": 0.9975,
+        "fault_f1": 0.9975,
+        "physical_violation_rate_pct": 0.004
+      },
+      "pinn": {
+        "rmse": 0.1041,
+        "fault_accuracy": 0.9958,
+        "fault_f1": 0.9957,
+        "physical_violation_rate_pct": 5.034
+      }
+    }
+  }
+}
