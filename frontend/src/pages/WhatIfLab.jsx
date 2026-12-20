@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { simulateCurve } from '../api/client';
+import { useTheme } from '../context/ThemeContext';
 
 const FAULT_OPTIONS = [
   { value: 'healthy', label: 'Healthy (Nominal)' },
@@ -32,6 +33,7 @@ const DEFAULT_PARAMS = {
 };
 
 export default function WhatIfLab({ onSendToDiagnose }) {
+  const { isDark } = useTheme();
   const [params, setParams] = useState(DEFAULT_PARAMS);
   const [faultySim, setFaultySim] = useState(null);
   const [healthySim, setHealthySim] = useState(null);
@@ -77,12 +79,21 @@ export default function WhatIfLab({ onSendToDiagnose }) {
     setParams((prev) => ({ ...prev, [key]: value }));
   };
 
+  const gridColor = isDark ? '#1e293b' : '#e2e8f0';
+  const axisColor = isDark ? '#94a3b8' : '#64748b';
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#0f172a' : '#ffffff',
+    borderColor: isDark ? '#334155' : '#cbd5e1',
+    color: isDark ? '#f1f5f9' : '#0f172a',
+    fontSize: 12,
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">What-If Physics Lab</h2>
-          <p className="text-sm text-slate-400 mt-1">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">What-If Physics Lab</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Adjust environmental &amp; single-diode parameters to compare faulty vs. healthy PV behavior
           </p>
         </div>
@@ -90,7 +101,7 @@ export default function WhatIfLab({ onSendToDiagnose }) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setParams(DEFAULT_PARAMS)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset STC
           </button>
@@ -113,20 +124,19 @@ export default function WhatIfLab({ onSendToDiagnose }) {
       </div>
 
       {error && (
-        <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Controls */}
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
+        <div className="rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Fault Preset</label>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Fault Preset</label>
             <select
               value={params.fault_type}
               onChange={(e) => updateParam('fault_type', e.target.value)}
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
             >
               {FAULT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -146,8 +156,8 @@ export default function WhatIfLab({ onSendToDiagnose }) {
           ].map((s) => (
             <div key={s.key}>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-slate-300">{s.label}</span>
-                <span className="font-mono text-emerald-300">
+                <span className="text-slate-700 dark:text-slate-300">{s.label}</span>
+                <span className="font-mono text-emerald-600 dark:text-emerald-300">
                   {s.pct ? `${(params[s.key] * 100).toFixed(0)}%` : `${params[s.key]} ${s.unit}`}
                 </span>
               </div>
@@ -158,71 +168,70 @@ export default function WhatIfLab({ onSendToDiagnose }) {
                 step={s.step}
                 value={params[s.key]}
                 onChange={(e) => updateParam(s.key, parseFloat(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
+                className="w-full accent-emerald-600 dark:accent-emerald-500 cursor-pointer"
               />
             </div>
           ))}
         </div>
 
-        {/* Overlay Charts + Metrics */}
         <div className="lg:col-span-2 space-y-4">
           {faultySim && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-                <p className="text-[11px] text-slate-400 uppercase">Pmpp</p>
-                <p className="text-lg font-bold text-white">{faultySim.pmpp.toFixed(1)} W</p>
+              <div className="rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase">Pmpp</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-white">{faultySim.pmpp.toFixed(1)} W</p>
                 <p className="text-[11px] text-slate-500">Ref: {faultySim.healthy_pmpp.toFixed(1)} W</p>
               </div>
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-                <p className="text-[11px] text-slate-400 uppercase">Voc / Isc</p>
-                <p className="text-lg font-bold text-white">{faultySim.voc.toFixed(1)} V</p>
+              <div className="rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase">Voc / Isc</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-white">{faultySim.voc.toFixed(1)} V</p>
                 <p className="text-[11px] text-slate-500">Isc: {faultySim.isc.toFixed(2)} A</p>
               </div>
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-                <p className="text-[11px] text-slate-400 uppercase">Fill Factor</p>
-                <p className="text-lg font-bold text-white">{(faultySim.fill_factor * 100).toFixed(1)}%</p>
+              <div className="rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase">Fill Factor</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-white">{(faultySim.fill_factor * 100).toFixed(1)}%</p>
                 <p className="text-[11px] text-slate-500">Eff: {faultySim.efficiency_pct}%</p>
               </div>
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-                <p className="text-[11px] text-slate-400 uppercase">Est. Loss</p>
-                <p className="text-lg font-bold text-rose-400">₹{faultySim.energy_loss_inr_per_day.toFixed(2)}/d</p>
+              <div className="rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase">Est. Loss</p>
+                <p className="text-lg font-bold text-rose-600 dark:text-rose-400">₹{faultySim.energy_loss_inr_per_day.toFixed(2)}/d</p>
                 <p className="text-[11px] text-slate-500">-{faultySim.efficiency_drop_pct}% eff</p>
               </div>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
+            <div className="rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-slate-200">I-V Overlay</h3>
-                {loading && <span className="text-[11px] text-emerald-400">Updating...</span>}
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">I-V Overlay</h3>
+                {loading && <span className="text-[11px] text-emerald-600 dark:text-emerald-400">Updating...</span>}
               </div>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="v" stroke="#94a3b8" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
-                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: 12 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                    <XAxis dataKey="v" stroke={axisColor} tick={{ fontSize: 11 }} />
+                    <YAxis stroke={axisColor} tick={{ fontSize: 11 }} />
+                    <Tooltip contentStyle={tooltipStyle} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Line type="monotone" dataKey="i_healthy" name="Healthy" stroke="#64748b" strokeDasharray="5 5" dot={false} />
-                    <Line type="monotone" dataKey="i_faulty" name="Simulated" stroke="#38bdf8" strokeWidth={2.5} dot={false} />
+                    <Line type="monotone" dataKey="i_faulty" name="Simulated" stroke="#0284c7" strokeWidth={2.5} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-4">
+            <div className="rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-slate-200">P-V Overlay</h3>
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">P-V Overlay</h3>
               </div>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="v" stroke="#94a3b8" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
-                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: 12 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                    <XAxis dataKey="v" stroke={axisColor} tick={{ fontSize: 11 }} />
+                    <YAxis stroke={axisColor} tick={{ fontSize: 11 }} />
+                    <Tooltip contentStyle={tooltipStyle} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Line type="monotone" dataKey="p_healthy" name="Healthy" stroke="#64748b" strokeDasharray="5 5" dot={false} />
                     <Line type="monotone" dataKey="p_faulty" name="Simulated" stroke="#10b981" strokeWidth={2.5} dot={false} />

@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTheme } from '../context/ThemeContext';
 
 export default function HealthGauge({ score = 100 }) {
+  const { isDark } = useTheme();
   const clamped = Math.max(0, Math.min(100, Number(score) || 0));
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
@@ -18,7 +20,7 @@ export default function HealthGauge({ score = 100 }) {
             cy="64"
             r={radius}
             fill="none"
-            stroke="#1e293b"
+            stroke={isDark ? '#1e293b' : '#e2e8f0'}
             strokeWidth="12"
           />
           <circle
@@ -35,10 +37,10 @@ export default function HealthGauge({ score = 100 }) {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-bold tracking-tight text-white">
+          <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {clamped.toFixed(0)}%
           </span>
-          <span className="text-xs uppercase tracking-wider text-slate-400">
+          <span className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Health
           </span>
         </div>
